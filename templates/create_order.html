@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}إنشاء طلب - {{ laundry.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>إنشاء طلب جديد</h4>
+                </div>
+                <div class="card-body">
+                    <h5 class="mb-3">{{ laundry.name }}</h5>
+                    
+                    <form method="POST" action="{{ url_for('create_order', laundry_id=laundry.id) }}" id="orderForm">
+                        <!-- Services Selection -->
+                        <div class="mb-4">
+                            <h6 class="mb-3">اختر الخدمات:</h6>
+                            {% for service in services %}
+                            <div class="card mb-2">
+                                <div class="card-body">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input service-checkbox" type="checkbox" 
+                                                       value="{{ service.id }}" id="service{{ service.id }}"
+                                                       data-price="{{ service.price }}">
+                                                <label class="form-check-label" for="service{{ service.id }}">
+                                                    <strong>{{ service.name }}</strong><br>
+                                                    <small class="text-muted">{{ service.description }}</small>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <span class="badge bg-success">{{ service.price }} ريال/{{ service.unit }}</span>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input type="number" class="form-control quantity-input" 
+                                                   min="0" value="0" id="qty{{ service.id }}"
+                                                   data-service="{{ service.id }}" disabled>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Delivery Information -->
+                        <div class="mb-4">
+                            <h6 class="mb-3">معلومات التوصيل:</h6>
+                            <div class="mb-3">
+                                <label for="delivery_address" class="form-label">عنوان التوصيل</label>
+                                <input type="text" class="form-control" id="delivery_address" 
+                                       name="delivery_address" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="delivery_phone" class="form-label">رقم الجوال</label>
+                                <input type="tel" class="form-control" id="delivery_phone" 
+                                       name="delivery_phone" required>
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="mb-4">
+                            <label for="notes" class="form-label">ملاحظات إضافية (اختياري)</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn" disabled>
+                                <i class="fas fa-check me-2"></i>تأكيد الطلب
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-md-4">
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>ملخص الطلب</h5>
+                </div>
+                <div class="card-body">
+                    <div id="orderSummary">
+                        <p class="text-muted text-center">لم يتم اختيار أي خدمات بعد</p>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong>الإجمالي:</strong>
+                        <strong class="text-primary fs-4" id="totalPrice">0 ريال</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    let selectedServices = {};
+
+    // عند تحديد/إلغاء تحديد خدمة
+    $('.service-checkbox').on('change', function() {
+        const serviceId = $(this).val();
+        const qtyInput = $(`#qty${serviceId}`);
+        
+        if ($(this).is(':checked')) {
+            qtyInput.prop('disabled', false).val(1);
+            updateService(serviceId);
+        } else {
+            qtyInput.prop('disabled', true).val(0);
+            delete selectedServices[serviceId];
+            updateSummary();
+        }
+    });
+
+    // عند تغيير الكمية
+    $('.quantity-input').on('input', function() {
+        const serviceId = $(this).data('service');
+        updateService(serviceId);
+    });
+
+    function updateService(serviceId) {
+        const checkbox = $(`#service${serviceId}`);
+        const qtyInput = $(`#qty${serviceId}`);
+        const price = parseFloat(checkbox.data('price'));
+        const quantity = parseInt(qtyInput.val()) || 0;
+        const name = checkbox.next('label').find('strong').text();
+
+        if (quantity > 0 && checkbox.is(':checked')) {
+            selectedServices[serviceId] = {
+                name: name,
+                price: price,
+                quantity: quantity,
+                subtotal: price * quantity
+            };
+        } else {
+            delete selectedServices[serviceId];
+        }
+
+        updateSummary();
+    }
+
+    function updateSummary() {
+        const summaryDiv = $('#orderSummary');
+        let html = '';
+        let total = 0;
+
+        if (Object.keys(selectedServices).length === 0) {
+            html = '<p class="text-muted text-center">لم يتم اختيار أي خدمات بعد</p>';
+            $('#submitBtn').prop('disabled', true);
+        } else {
+            for (const [id, service] of Object.entries(selectedServices)) {
+                html += `
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span>${service.name} × ${service.quantity}</span>
+                            <span>${service.subtotal.toFixed(2)} ريال</span>
+                        </div>
+                    </div>
+                `;
+                total += service.subtotal;
+            }
+            $('#submitBtn').prop('disabled', false);
+        }
+
+        summaryDiv.html(html);
+        $('#totalPrice').text(total.toFixed(2) + ' ريال');
+    }
+
+    // إعداد النموذج قبل الإرسال
+    $('#orderForm').on('submit', function(e) {
+        // إزالة الحقول القديمة
+        $('input[name="services[]"]').remove();
+        $('input[name="quantities[]"]').remove();
+
+        // إضافة الخدمات المحددة فقط
+        for (const [id, service] of Object.entries(selectedServices)) {
+            $(this).append(`<input type="hidden" name="services[]" value="${id}">`);
+            $(this).append(`<input type="hidden" name="quantities[]" value="${service.quantity}">`);
+        }
+    });
+});
+</script>
+{% endblock %}

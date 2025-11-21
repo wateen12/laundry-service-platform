@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}الإشعارات - غسل وصل{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card shadow-sm">
+        <div class="card-header bg-info text-white">
+            <h3 class="mb-0"><i class="fas fa-bell me-2"></i>الإشعارات</h3>
+        </div>
+        <div class="card-body">
+            {% if notifications %}
+                <div class="list-group">
+                    {% for notif in notifications %}
+                    <div class="list-group-item {% if not notif.is_read %}list-group-item-primary{% endif %}">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ notif.title }}</h6>
+                            <small class="text-muted">{{ notif.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                        <p class="mb-1">{{ notif.message }}</p>
+                        {% if notif.order %}
+                        <a href="{{ url_for('order_detail', order_id=notif.order_id) }}" class="btn btn-sm btn-primary mt-2">
+                            <i class="fas fa-eye me-1"></i>عرض الطلب
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-bell-slash fa-5x text-muted mb-3"></i>
+                    <h5 class="text-muted">لا توجد إشعارات</h5>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

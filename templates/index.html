@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}الرئيسية - غسل وصل{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="hero-section bg-primary text-white rounded-3 p-5 mb-4 text-center">
+        <h1 class="display-4 fw-bold">اختر مغسلتك المفضلة في سكاكا وابدأ طلبك الآن</h1>
+        <p class="lead">معاملة في متناول يدك. غسيل وكي احترافي — نستلم ونعيد لك نظيفاً</p>
+        <div class="mt-4">
+            <span class="badge bg-light text-dark fs-6 me-2">
+                <i class="fas fa-clock"></i> خدمة سريعة • استلام خلال 24 ساعة
+            </span>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="row mb-4">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="input-group">
+                        <span class="input-group-text bg-primary text-white">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" id="searchInput" class="form-control" placeholder="ابحث عن مغسلة بالاسم أو الحي...">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Laundries Grid -->
+    <div class="row">
+        {% if laundries %}
+            {% for item in laundries %}
+            <div class="col-md-4 mb-4 laundry-card" data-name="{{ item.laundry.name }}" data-neighborhood="{{ item.laundry.neighborhood }}">
+                <div class="card h-100 shadow-sm hover-card">
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                        {% if item.laundry.image_url %}
+                            <img src="{{ item.laundry.image_url }}" alt="{{ item.laundry.name }}" class="img-fluid" style="max-height: 200px;">
+                        {% else %}
+                            <i class="fas fa-store fa-5x text-muted"></i>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">{{ item.laundry.name }}</h5>
+                            <span class="badge bg-info">{{ item.distance }} كم</span>
+                        </div>
+                        
+                        <p class="text-muted small mb-2">
+                            <i class="fas fa-map-marker-alt me-1"></i>{{ item.laundry.neighborhood }}
+                        </p>
+                        
+                        <div class="mb-2">
+                            <span class="text-warning">
+                                {% for i in range(5) %}
+                                    {% if i < item.laundry.average_rating|int %}
+                                        <i class="fas fa-star"></i>
+                                    {% else %}
+                                        <i class="far fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            <span class="text-muted small">({{ item.laundry.total_reviews }})</span>
+                        </div>
+                        
+                        <p class="card-text small">{{ item.laundry.description[:80] }}...</p>
+                        
+                        <div class="d-flex gap-2 mt-3">
+                            <a href="{{ url_for('laundry_detail', laundry_id=item.laundry.id) }}" class="btn btn-primary btn-sm flex-grow-1">
+                                <i class="fas fa-eye me-1"></i>عرض التفاصيل
+                            </a>
+                        </div>
+                        
+                        <div class="mt-2 text-muted small">
+                            <i class="fas fa-clock me-1"></i>{{ item.laundry.working_hours }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle me-2"></i>لا توجد مغاسل قريبة في الوقت الحالي
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mt-5 mb-4">
+        <div class="col-md-4 text-center mb-3">
+            <div class="feature-icon bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                <i class="fas fa-map-marked-alt fa-2x"></i>
+            </div>
+            <h5>اكتشف المغاسل القريبة</h5>
+            <p class="text-muted">نظام تحديد الموقع الذكي لعرض أقرب المغاسل إليك</p>
+        </div>
+        <div class="col-md-4 text-center mb-3">
+            <div class="feature-icon bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                <i class="fas fa-mobile-alt fa-2x"></i>
+            </div>
+            <h5>اطلب بسهولة</h5>
+            <p class="text-muted">واجهة سهلة الاستخدام لطلب الخدمات بنقرات بسيطة</p>
+        </div>
+        <div class="col-md-4 text-center mb-3">
+            <div class="feature-icon bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                <i class="fas fa-bell fa-2x"></i>
+            </div>
+            <h5>تتبع طلبك</h5>
+            <p class="text-muted">إشعارات فورية لتتبع حالة طلبك من البداية للنهاية</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // البحث في المغاسل
+    $('#searchInput').on('keyup', function() {
+        var searchText = $(this).val().toLowerCase();
+        
+        $('.laundry-card').each(function() {
+            var name = $(this).data('name').toLowerCase();
+            var neighborhood = $(this).data('neighborhood').toLowerCase();
+            
+            if (name.includes(searchText) || neighborhood.includes(searchText)) {
+                $(this).show();
+            } else {
+                $(this).hide();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

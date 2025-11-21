@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}{{ laundry.name }} - غسل وصل{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Laundry Header -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <h2 class="mb-3">{{ laundry.name }}</h2>
+                    
+                    <div class="mb-2">
+                        <span class="text-warning fs-5">
+                            {% for i in range(5) %}
+                                {% if i < laundry.average_rating|int %}
+                                    <i class="fas fa-star"></i>
+                                {% else %}
+                                    <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </span>
+                        <span class="text-muted">({{ laundry.total_reviews }} تقييم)</span>
+                    </div>
+                    
+                    <p class="text-muted mb-2">
+                        <i class="fas fa-map-marker-alt me-2"></i>{{ laundry.address }}
+                    </p>
+                    
+                    <p class="text-muted mb-2">
+                        <i class="fas fa-phone me-2"></i>{{ laundry.phone }}
+                    </p>
+                    
+                    <p class="text-muted mb-3">
+                        <i class="fas fa-clock me-2"></i>{{ laundry.working_hours }}
+                    </p>
+                    
+                    <p>{{ laundry.description }}</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="bg-light rounded p-4">
+                        {% if laundry.image_url %}
+                            <img src="{{ laundry.image_url }}" alt="{{ laundry.name }}" class="img-fluid rounded">
+                        {% else %}
+                            <i class="fas fa-store fa-5x text-muted"></i>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services Section -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="fas fa-list me-2"></i>اختر خدماتك وكمية الملابس:</h4>
+        </div>
+        <div class="card-body">
+            {% if services %}
+                <div class="row">
+                    {% for service in services %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 border-primary">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ service.name }}</h5>
+                                <p class="card-text text-muted small">{{ service.description }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-success fs-6">{{ service.price }} ريال/{{ service.unit }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                {% if current_user.is_authenticated and current_user.user_type == 'customer' %}
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('create_order', laundry_id=laundry.id) }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-shopping-cart me-2"></i>إتمام الطلب والدفع
+                    </a>
+                </div>
+                {% else %}
+                <div class="alert alert-info text-center mt-4">
+                    <i class="fas fa-info-circle me-2"></i>
+                    يرجى <a href="{{ url_for('login') }}" class="alert-link">تسجيل الدخول</a> أولاً لإتمام عملية الطلب
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>لا توجد خدمات متاحة حالياً
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-info text-white">
+            <h4 class="mb-0"><i class="fas fa-comments me-2"></i>تقييمات العملاء ({{ reviews|length }})</h4>
+        </div>
+        <div class="card-body">
+            {% if current_user.is_authenticated and current_user.user_type == 'customer' %}
+            <div class="mb-4">
+                <h5>أضف تقييمك:</h5>
+                <form method="POST" action="{{ url_for('add_review', laundry_id=laundry.id) }}">
+                    <div class="mb-3">
+                        <label class="form-label">التقييم:</label>
+                        <div class="rating-input">
+                            {% for i in range(5, 0, -1) %}
+                            <input type="radio" name="rating" value="{{ i }}" id="star{{ i }}" {% if i == 5 %}checked{% endif %}>
+                            <label for="star{{ i }}"><i class="fas fa-star"></i></label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="comment" class="form-label">التعليق:</label>
+                        <textarea class="form-control" id="comment" name="comment" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-info">
+                        <i class="fas fa-paper-plane me-2"></i>إرسال التقييم
+                    </button>
+                </form>
+            </div>
+            <hr>
+            {% endif %}
+            
+            {% if reviews %}
+                {% for review in reviews %}
+                <div class="review-item mb-3 pb-3 border-bottom">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong>{{ review.author.username }}</strong>
+                            <span class="text-warning ms-2">
+                                {% for i in range(review.rating) %}
+                                    <i class="fas fa-star"></i>
+                                {% endfor %}
+                            </span>
+                        </div>
+                        <small class="text-muted">{{ review.created_at.strftime('%Y-%m-%d') }}</small>
+                    </div>
+                    {% if review.comment %}
+                    <p class="mt-2 mb-0">{{ review.comment }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted text-center">لا توجد تقييمات بعد. كن أول من يقيّم!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.rating-input {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+}
+
+.rating-input input[type="radio"] {
+    display: none;
+}
+
+.rating-input label {
+    cursor: pointer;
+    font-size: 1.5rem;
+    color: #ddd;
+    margin: 0 2px;
+}
+
+.rating-input input[type="radio"]:checked ~ label,
+.rating-input label:hover,
+.rating-input label:hover ~ label {
+    color: #ffc107;
+}
+</style>
+{% endblock %}

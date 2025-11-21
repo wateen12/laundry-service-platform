@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}طلباتي - غسل وصل{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0"><i class="fas fa-shopping-bag me-2"></i>طلباتي</h3>
+        </div>
+        <div class="card-body">
+            {% if orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>رقم الطلب</th>
+                                <th>المغسلة</th>
+                                <th>التاريخ</th>
+                                <th>الحالة</th>
+                                <th>المبلغ</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td><strong>{{ order.order_number }}</strong></td>
+                                <td>{{ order.laundry.name }}</td>
+                                <td>{{ order.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    {% if order.status == 'pending' %}
+                                        <span class="badge bg-warning">{{ order.status_ar }}</span>
+                                    {% elif order.status == 'confirmed' %}
+                                        <span class="badge bg-info">{{ order.status_ar }}</span>
+                                    {% elif order.status == 'in_progress' %}
+                                        <span class="badge bg-primary">{{ order.status_ar }}</span>
+                                    {% elif order.status == 'ready' %}
+                                        <span class="badge bg-success">{{ order.status_ar }}</span>
+                                    {% elif order.status == 'delivered' %}
+                                        <span class="badge bg-secondary">{{ order.status_ar }}</span>
+                                    {% elif order.status == 'cancelled' %}
+                                        <span class="badge bg-danger">{{ order.status_ar }}</span>
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ order.total_price }} ريال</strong></td>
+                                <td>
+                                    <a href="{{ url_for('order_detail', order_id=order.id) }}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-eye me-1"></i>عرض
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-shopping-bag fa-5x text-muted mb-3"></i>
+                    <h5 class="text-muted">لا توجد طلبات بعد</h5>
+                    <a href="{{ url_for('index') }}" class="btn btn-primary mt-3">
+                        <i class="fas fa-search me-2"></i>تصفح المغاسل
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

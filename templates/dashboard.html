@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة التحكم - غسل وصل{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4"><i class="fas fa-chart-line me-2"></i>لوحة التحكم</h2>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card bg-primary text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1">إجمالي الطلبات</h6>
+                            <h2 class="mb-0">{{ total_orders }}</h2>
+                        </div>
+                        <div>
+                            <i class="fas fa-shopping-cart fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-warning text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1">طلبات قيد الانتظار</h6>
+                            <h2 class="mb-0">{{ pending_orders }}</h2>
+                        </div>
+                        <div>
+                            <i class="fas fa-clock fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-success text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1">إجمالي الإيرادات</h6>
+                            <h2 class="mb-0">{{ total_revenue }} ريال</h2>
+                        </div>
+                        <div>
+                            <i class="fas fa-dollar-sign fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Laundries -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0"><i class="fas fa-store me-2"></i>مغاسلي</h4>
+            <a href="{{ url_for('add_laundry') }}" class="btn btn-light btn-sm">
+                <i class="fas fa-plus me-1"></i>إضافة مغسلة
+            </a>
+        </div>
+        <div class="card-body">
+            {% if laundries %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>الحي</th>
+                                <th>الهاتف</th>
+                                <th>التقييم</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for laundry in laundries %}
+                            <tr>
+                                <td><strong>{{ laundry.name }}</strong></td>
+                                <td>{{ laundry.neighborhood }}</td>
+                                <td>{{ laundry.phone }}</td>
+                                <td>
+                                    <span class="text-warning">
+                                        {% for i in range(laundry.average_rating|int) %}
+                                            <i class="fas fa-star"></i>
+                                        {% endfor %}
+                                    </span>
+                                    ({{ laundry.total_reviews }})
+                                </td>
+                                <td>
+                                    {% if laundry.is_active %}
+                                        <span class="badge bg-success">نشط</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">غير نشط</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('manage_services', laundry_id=laundry.id) }}" class="btn btn-sm btn-info">
+                                        <i class="fas fa-cog me-1"></i>الخدمات
+                                    </a>
+                                    <a href="{{ url_for('laundry_detail', laundry_id=laundry.id) }}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-eye me-1"></i>عرض
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-store fa-5x text-muted mb-3"></i>
+                    <h5 class="text-muted">لم تقم بإضافة أي مغسلة بعد</h5>
+                    <a href="{{ url_for('add_laundry') }}" class="btn btn-primary mt-3">
+                        <i class="fas fa-plus me-2"></i>إضافة مغسلة جديدة
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

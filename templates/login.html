@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}تسجيل الدخول - غسل وصل{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg border-0 rounded-3">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h3 class="mb-0"><i class="fas fa-sign-in-alt me-2"></i>تسجيل الدخول</h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('login') }}">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">اسم المستخدم</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                <input type="text" class="form-control" id="username" name="username" required autofocus>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label">كلمة المرور</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                <input type="password" class="form-control" id="password" name="password" required>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>دخول
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center py-3">
+                    <p class="mb-0">ليس لديك حساب؟ <a href="{{ url_for('register') }}" class="text-decoration-none">سجل الآن</a></p>
+                </div>
+            </div>
+            
+            <!-- Demo Accounts -->
+            <div class="card mt-3 border-info">
+                <div class="card-body">
+                    <h6 class="text-info"><i class="fas fa-info-circle me-2"></i>حسابات تجريبية</h6>
+                    <small class="text-muted">
+                        <strong>عميل:</strong> username: customer1, password: password<br>
+                        <strong>صاحب مغسلة:</strong> username: owner1, password: password
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
